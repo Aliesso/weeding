@@ -6,7 +6,7 @@
 <title>Nişan Mərasimi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
@@ -205,83 +205,87 @@
 
   /* ---------- Hall ---------- */
   .hall{
-    margin-top:34px;padding:34px 22px 44px;border-radius:32px;
-    background:
-      repeating-linear-gradient(45deg,rgba(184,146,90,.035) 0 14px,transparent 14px 28px),
-      var(--paper);
-    border:1px solid var(--line);box-shadow:var(--shadow);position:relative;
+    margin-top:34px;padding:30px 4% 40px;border-radius:32px;
+    background:#fff;border:1px solid #f3e3df;box-shadow:var(--shadow);position:relative;
   }
-  .stage{
-    margin:0 auto;max-width:420px;text-align:center;
-    padding:14px 20px 12px;border-radius:0 0 140px 140px / 0 0 60px 60px;
-    background:linear-gradient(180deg,var(--blush-soft),transparent);
-    border:1px solid var(--line);border-top:0;
-  }
-  .stage small{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink-soft)}
-
   .couple-table{
-    margin:22px auto 10px;width:240px;height:70px;border-radius:40px;
-    background:linear-gradient(135deg,#fff,var(--cream));border:1px solid var(--gold-soft);
-    display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;
+    position:relative;z-index:2;margin:0 auto;width:min(280px,32%);min-width:190px;
+    padding:12px 12px 11px;border-radius:12px;text-align:center;cursor:pointer;
+    background:linear-gradient(160deg,#a8466a,#7d2a4a);
+    border:2px solid #d9a85a;
+    box-shadow:0 14px 30px -12px rgba(125,42,74,.6),inset 0 0 0 1px rgba(255,255,255,.08);
     transition:transform .4s,box-shadow .4s,opacity .4s,filter .4s;
   }
-  .couple-table .ct-name{font-family:"Great Vibes",cursive;font-size:30px;color:var(--gold-deep)}
-  .couple-table .seat{position:absolute;top:-24px}
-  .couple-table .seat:nth-of-type(1){left:70px}
-  .couple-table .seat:nth-of-type(2){right:70px}
-
-  .tables{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:56px 20px;margin-top:56px;justify-items:center;
+  .couple-table:hover{transform:translateY(-2px)}
+  .ct-title{font-size:10px;font-weight:500;letter-spacing:.3em;margin-right:-.3em;text-transform:uppercase;color:rgba(255,228,236,.85)}
+  .ct-seats{display:flex;justify-content:space-around;margin-top:10px}
+  .ct-person{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ct-person span{font-family:"Playfair Display","Cormorant Garamond",serif;font-weight:600;font-size:15px;color:#fff5f0}
+  .couple-table .seat{
+    position:relative;width:34px;height:34px;font-size:13px;color:#fff;
+    background:linear-gradient(145deg,#e3b95f,#c19333);border:0;box-shadow:0 3px 8px rgba(0,0,0,.25);
   }
+
+  .tables{position:relative;display:grid;grid-template-columns:1fr 1fr;max-width:820px;margin:0 auto;padding-top:5%}
+  .tables::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px dashed #ddd0cd}
+  .tcol{display:flex;flex-direction:column}
   .table-wrap{
-    width:calc(var(--table) + 70px);height:calc(var(--table) + 70px);
-    position:relative;display:flex;align-items:center;justify-content:center;
+    --c:#b8925a;
+    container-type:inline-size;
+    width:37%;aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center;
     cursor:pointer;
     opacity:0;transform:scale(.7);
     transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.3,.4,1),filter .5s;
   }
+  .tcol.left .outer{margin-left:21%}
+  .tcol.left .inner{margin-left:46%}
+  .tcol.right .outer{margin-left:42%}
+  .tcol.right .inner{margin-left:17%}
   .table-wrap.in{opacity:1;transform:none}
   .table{
-    width:var(--table);height:var(--table);border-radius:50%;
-    background:radial-gradient(circle at 32% 28%,#fff 0%,var(--cream) 80%);
-    border:1px solid var(--gold-soft);
+    width:58%;height:58%;border-radius:50%;color:var(--c);
+    background:#fbf6f5;background:color-mix(in srgb,var(--c) 11%,#fff);
+    border:2px solid var(--c);border-color:color-mix(in srgb,var(--c) 70%,#fff);
     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
     position:relative;z-index:1;
-    box-shadow:0 12px 30px -14px rgba(91,64,40,.45), inset 0 0 0 7px rgba(255,255,255,.7), inset 0 0 0 8px rgba(184,146,90,.18);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 6px 16px -8px rgba(91,64,40,.35);
     transition:box-shadow .5s,transform .5s;
   }
-  .table-wrap:hover .table{transform:scale(1.04)}
-  .table .no{font-family:"Cormorant Garamond",serif;font-size:44px;line-height:1;font-weight:500}
-  .table .lbl{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;padding:0 18px;line-height:1.4}
-  .table .flower{position:absolute;top:18px;font-size:14px;color:var(--blush)}
+  .table-wrap:hover .table{transform:scale(1.05)}
+  .table .lbl{font-family:"Montserrat",sans-serif;font-weight:600;font-size:6.4cqw;letter-spacing:.18em;margin-right:-.18em;line-height:1;text-transform:uppercase}
+  .table .no{font-family:"Playfair Display","Cormorant Garamond",serif;font-weight:700;font-size:19cqw;line-height:1;margin-top:2cqw}
 
   .seat{
-    position:absolute;width:26px;height:26px;border-radius:50%;
-    background:#fff;border:1px solid var(--gold-soft);
+    position:absolute;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
-    font-size:10px;font-weight:500;color:var(--ink-soft);
     transition:background .4s,color .4s,transform .4s,box-shadow .4s;
   }
   .table-wrap .seat{
-    left:50%;top:50%;margin:-13px 0 0 -13px;
-    transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 20px)) rotate(calc(var(--a) * -1));
+    width:16.5%;height:16.5%;transform:translate(-50%,-50%);z-index:2;
+    background:var(--c);color:#fff;border:1.5px solid #fff;
+    font-size:6.2cqw;font-weight:600;line-height:1;
+    box-shadow:0 2px 5px rgba(0,0,0,.22);
   }
-  .seat.empty{background:transparent;border-style:dashed;opacity:.5}
+  .table-wrap .seat.empty{background:#f1ebe9;color:#b0a29e;border:1px solid #e2d7d4;box-shadow:0 1px 2px rgba(0,0,0,.05);font-weight:500}
 
   /* Focus states */
-  .hall.focus .table-wrap:not(.hit),.hall.focus .couple-table:not(.hit){opacity:.35;filter:grayscale(.6) blur(.5px)}
-  .table-wrap.hit .table,.couple-table.hit{
+  .hall.focus .table-wrap:not(.hit),.hall.focus .couple-table:not(.hit){opacity:.35;filter:grayscale(.6)}
+  .table-wrap.hit .table{
+    box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--c),0 0 0 9px rgba(184,146,90,.18),0 16px 34px -10px var(--c);
+    animation:glowC 2s ease-in-out infinite;
+  }
+  .couple-table.hit{
     box-shadow:0 0 0 3px var(--gold),0 0 0 10px rgba(184,146,90,.18),0 20px 50px -10px rgba(143,107,56,.6);
     animation:glow 2s ease-in-out infinite;
   }
-  .table-wrap.hit .table{background:radial-gradient(circle at 32% 28%,#fff,#f6e6cc 85%)}
   @keyframes glow{50%{box-shadow:0 0 0 3px var(--gold),0 0 0 18px rgba(184,146,90,.08),0 24px 60px -10px rgba(143,107,56,.7)}}
+  @keyframes glowC{50%{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px var(--c),0 0 0 15px rgba(184,146,90,.06),0 20px 40px -10px var(--c)}}
   .seat.me{
-    background:var(--gold);color:#fff;border-color:var(--gold);z-index:3;
-    box-shadow:0 0 0 5px rgba(184,146,90,.25);
+    background:var(--gold);color:#fff;z-index:3;
+    box-shadow:0 0 0 4px rgba(184,146,90,.3);
   }
-  .table-wrap .seat.me{transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 20px)) rotate(calc(var(--a) * -1)) scale(1.35)}
-  .couple-table .seat.me{transform:scale(1.35)}
+  .table-wrap .seat.me{border-color:#fff;transform:translate(-50%,-50%) scale(1.4)}
+  .couple-table .seat.me{transform:scale(1.25)}
   .seat.me::after{
     content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);
     animation:ping 1.6s ease-out infinite;
@@ -303,11 +307,11 @@
   }
   @keyframes spark{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
 
-  .legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:12px;color:var(--ink-soft)}
+  .legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:30px;font-size:12px;color:var(--ink-soft)}
   .legend span{display:inline-flex;align-items:center;gap:8px}
-  .legend i{width:14px;height:14px;border-radius:50%;border:1px solid var(--gold-soft);background:#fff;display:inline-block}
-  .legend i.me{background:var(--gold);border-color:var(--gold)}
-  .legend i.e{border-style:dashed;background:transparent}
+  .legend i{width:14px;height:14px;border-radius:50%;background:#c4527a;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);display:inline-block}
+  .legend i.me{background:var(--gold)}
+  .legend i.e{background:#f1ebe9;border:1px solid #e2d7d4;box-shadow:none}
 
   /* ---------- View toggle ---------- */
   .view-bar{display:flex;justify-content:center;margin-top:22px}
@@ -422,28 +426,21 @@
   footer .script{font-family:"Great Vibes",cursive;font-size:38px;color:var(--gold-deep)}
   footer p{font-size:13px;margin-top:6px;letter-spacing:.05em}
 
-  @media (max-width:820px){
-    :root{--table:118px}
-    .tables{grid-template-columns:repeat(2,1fr);gap:40px 6px}
-    .table .no{font-size:36px}
-    .table .lbl{font-size:9px;padding:0 12px}
-    .seat{width:22px;height:22px;font-size:9px}
-    .table-wrap .seat{margin:-11px 0 0 -11px;transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 17px)) rotate(calc(var(--a) * -1))}
-    .table-wrap .seat.me{transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 17px)) rotate(calc(var(--a) * -1)) scale(1.35)}
+  @media (max-width:560px){
+    .hall{padding:22px 2% 30px;border-radius:24px}
+    .table-wrap{width:40%}
+    .tcol.left .outer{margin-left:14%}
+    .tcol.left .inner{margin-left:46%}
+    .tcol.right .outer{margin-left:46%}
+    .tcol.right .inner{margin-left:14%}
+    .couple-table{min-width:180px;padding:10px 8px 9px}
+    .ct-title{font-size:8.5px;letter-spacing:.2em;margin-right:-.2em;white-space:nowrap}
+    .ct-person span{font-size:13px}
+    .couple-table .seat{width:28px;height:28px;font-size:11px}
+    .you-pin{font-size:9px;padding:5px 9px}
   }
   @media (max-width:420px){
-    :root{--table:100px}
-    .table-wrap{width:calc(var(--table) + 58px);height:calc(var(--table) + 58px)}
-    .table .no{font-size:30px}
-    .table .lbl{display:none}
-    .seat{width:20px;height:20px;font-size:8px}
-    .table-wrap .seat{margin:-10px 0 0 -10px;transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 15px)) rotate(calc(var(--a) * -1))}
-    .table-wrap .seat.me{transform:rotate(var(--a)) translateY(calc(var(--table) / -2 - 15px)) rotate(calc(var(--a) * -1)) scale(1.35)}
     .finder-card{padding:28px 18px}
-    .hall{padding:28px 8px 36px}
-    .couple-table{width:200px}
-    .couple-table .seat:nth-of-type(1){left:52px}
-    .couple-table .seat:nth-of-type(2){right:52px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -518,11 +515,13 @@
     </div>
 
     <div class="hall reveal" id="hall">
-      <div class="stage"><small>Səhnə</small></div>
       <div class="couple-table" id="coupleTable"></div>
-      <div class="tables" id="tables"></div>
+      <div class="tables" id="tables">
+        <div class="tcol left" id="colLeft"></div>
+        <div class="tcol right" id="colRight"></div>
+      </div>
       <div class="legend">
-        <span><i></i> Yer</span>
+        <span><i></i> Dolu yer</span>
         <span><i class="me"></i> Sizin yeriniz</span>
         <span><i class="e"></i> Boş yer</span>
       </div>
@@ -549,35 +548,43 @@
    BURADAN DƏYİŞİN — bütün məlumatlar bu hissədədir
    ===================================================================== */
 const EVENT = {
-  groom: "Yaşar",
-  bride: "Sona",
+  groom: "Ayxan",
+  bride: "Aytac",
   date:  "20 Dekabr 2026 · 18:00",
 };
 
-// Zal maksimum 50 nəfərlikdir (cütlük daxil).
-// Hər masa 8 yerlikdir. "label" — masanın altında görünən kiçik yazı (istəyə görə).
+// Zalda 12 masa var, hər masa 12 yerlikdir.
+// Masalar 1–6 sol cərgədə, 7–12 sağ cərgədədir. "color" — masanın rəngi.
+// "label" — masaya toxunanda görünən kiçik yazı (istəyə görə).
+// Boş yer saxlamaq üçün ad yerinə "" yazın (məs: "Anar Babayev", "", "Lalə ...").
 const TABLES = [
-  { no: 1, label: "Bəy tərəfi · Ailə", guests: [
+  { no: 1, color: "#c4527a", label: "Bəy tərəfi · Ailə", guests: [
     "Rəşad Əliyev","Gülnarə Əliyeva","Tural Əliyev","Nigar Əliyeva",
     "Vüqar Həsənov","Səbinə Həsənova","Elmir Əliyev","Aynur Əliyeva" ]},
-  { no: 2, label: "Gəlin tərəfi · Ailə", guests: [
+  { no: 2, color: "#a464c0", label: "Gəlin tərəfi · Ailə", guests: [
     "Fərid Məmmədov","Aysel Məmmədova","Kamran Məmmədov","Lalə Məmmədova",
     "Orxan Qasımov","Günay Qasımova","Zaur Məmmədov","Könül Məmmədova" ]},
-  { no: 3, label: "Qohumlar", guests: [
+  { no: 3, color: "#6f62c4", label: "Qohumlar", guests: [
     "Elvin Hüseynov","Nərmin Hüseynova","Ramil Quliyev","Sevinc Quliyeva",
     "Murad İsmayılov","Ülviyyə İsmayılova","Səbuhi Rzayev","Xədicə Rzayeva" ]},
-  { no: 4, label: "Qohumlar", guests: [
+  { no: 4, color: "#4f6fc4", label: "Qohumlar", guests: [
     "Anar Babayev","Gülşən Babayeva","Ceyhun Abbasov","Fidan Abbasova",
     "İlkin Kərimov","Şəbnəm Kərimova","Emin Nəsirov","Ləman Nəsirova" ]},
-  { no: 5, label: "Dostlar", guests: [
+  { no: 5, color: "#2f8fbf", label: "Dostlar", guests: [
     "Nicat Səfərov","Aytən Səfərova","Rauf Cəfərov","Jalə Cəfərova",
     "Samir Novruzov","Ülkər Novruzova","Toğrul Bağırov","Aygün Bağırova" ]},
-  { no: 6, label: "Dostlar", guests: [
+  { no: 6, color: "#2a9d92", label: "Dostlar", guests: [
     "Pərviz Şükürov","Çinarə Şükürova","Elnur Mustafayev","Gülər Mustafayeva",
-    "Kənan Ağayev","Aidə Ağayeva","Yusif Vəliyev" ]},   // 1 yer boşdur
+    "Kənan Ağayev","Aidə Ağayeva","Yusif Vəliyev" ]},
+  { no: 7,  color: "#d6457a", label: "", guests: [] },
+  { no: 8,  color: "#9a4a1f", label: "", guests: [] },
+  { no: 9,  color: "#5f50e0", label: "", guests: [] },
+  { no: 10, color: "#c8337a", label: "", guests: [] },
+  { no: 11, color: "#3d669e", label: "", guests: [] },
+  { no: 12, color: "#7b3596", label: "", guests: [] },
 ];
-const SEATS_PER_TABLE = 8;
-const MAX_CAPACITY = 50;
+const SEATS_PER_TABLE = 12;
+const MAX_CAPACITY = 12 * 12 + 2;
 
 // 3D zalda fiqurun qız/oğlan olması soyaddan avtomatik təyin olunur
 // (-ova / -yeva / qızı → qız, -ov / -yev / oğlu → oğlan).
@@ -604,38 +611,50 @@ $("#eventDate").textContent = EVENT.date;
 /* ---------- Guest index ---------- */
 const COUPLE = { no: 0, label: "Bəy & Gəlin", guests: [EVENT.groom, EVENT.bride], couple: true };
 const ALL = [];
-[COUPLE, ...TABLES].forEach(t => t.guests.forEach((name, seat) =>
-  ALL.push({ name, key: norm(name), table: t, seat })));
+[COUPLE, ...TABLES].forEach(t => t.guests.forEach((name, seat) => {
+  if (name && name.trim()) ALL.push({ name, key: norm(name), table: t, seat });
+}));
 
 const total = ALL.length;
 if (total > MAX_CAPACITY) console.warn(`Diqqət: ${total} qonaq var, zal ${MAX_CAPACITY} nəfərlikdir!`);
 TABLES.forEach(t => { if (t.guests.length > SEATS_PER_TABLE) console.warn(`Masa ${t.no}: ${t.guests.length} nəfər (max ${SEATS_PER_TABLE})`); });
 
 /* ---------- Render hall ---------- */
-const tablesEl = $("#tables");
-TABLES.forEach(t => {
+// Sol cərgə: 1–6, sağ cərgə: 7–12. Masalar keçidə doğru növbə ilə içəri/çölə sürüşür.
+const half = Math.ceil(TABLES.length / 2);
+const colEls = [$("#colLeft"), $("#colRight")];
+TABLES.forEach((t, idx) => {
+  const side = idx < half ? 0 : 1;
+  const row = side ? idx - half : idx;
   const wrap = document.createElement("div");
-  wrap.className = "table-wrap";
+  wrap.className = "table-wrap " + (row % 2 ? "inner" : "outer");
   wrap.dataset.no = t.no;
+  wrap.style.setProperty("--c", t.color || "#b8925a");
   wrap.setAttribute("role","button");
   wrap.setAttribute("tabindex","0");
   wrap.setAttribute("aria-label", `Masa ${t.no}`);
   let seats = "";
   for (let i = 0; i < SEATS_PER_TABLE; i++) {
     const g = t.guests[i];
-    seats += `<div class="seat${g ? "" : " empty"}" data-seat="${i}" style="--a:${i * 360 / SEATS_PER_TABLE}deg" ${g ? `title="${esc(g)}"` : ""}>${g ? initials(g) : ""}</div>`;
+    const a = i * 2 * Math.PI / SEATS_PER_TABLE;
+    const x = 50 + Math.sin(a) * 41, y = 50 - Math.cos(a) * 41;
+    seats += `<div class="seat${g ? "" : " empty"}" data-seat="${i}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" ${g ? `title="${esc(g)}"` : ""}>${i + 1}</div>`;
   }
-  wrap.innerHTML = `${seats}<div class="table"><span class="flower">❀</span><div class="no">${t.no}</div>${t.label ? `<div class="lbl">${esc(t.label)}</div>` : ""}</div>`;
+  wrap.innerHTML = `${seats}<div class="table"><div class="lbl">Masa</div><div class="no">${t.no}</div></div>`;
   wrap.addEventListener("click", () => select(t, null, true));
   wrap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(t, null, true); }});
-  tablesEl.appendChild(wrap);
+  colEls[side].appendChild(wrap);
 });
 
 const ct = $("#coupleTable");
 ct.dataset.no = 0;
-ct.innerHTML = COUPLE.guests.map((g,i) => `<div class="seat" data-seat="${i}" title="${esc(g)}">${initials(g)}</div>`).join("")
-  + `<span class="ct-name">${esc(EVENT.groom)} &amp; ${esc(EVENT.bride)}</span>`;
+ct.setAttribute("role","button");
+ct.setAttribute("tabindex","0");
+ct.innerHTML = `<div class="ct-title">Bəy – Gəlin masası</div><div class="ct-seats">` +
+  COUPLE.guests.map((g,i) => `<div class="ct-person"><div class="seat" data-seat="${i}" title="${esc(g)}">♥</div><span>${esc(g)}</span></div>`).join("") +
+  `</div>`;
 ct.addEventListener("click", () => select(COUPLE, null, true));
+ct.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(COUPLE, null, true); }});
 
 /* ---------- Reveal on scroll ---------- */
 const io = new IntersectionObserver(entries => entries.forEach(e => {
@@ -749,8 +768,10 @@ function openSheet(t) {
   $("#sheetTitle").innerHTML = t.couple
     ? `<small>Bəy &amp; Gəlin</small>${esc(EVENT.groom)} &amp; ${esc(EVENT.bride)}`
     : `<small>Masa ${t.no}</small>${esc(t.label || "Qonaqlar")}`;
-  $("#sheetMates").innerHTML = t.guests.map((n, i) =>
-    `<span style="animation-delay:${120 + i * 50}ms">${esc(n)}</span>`).join("");
+  const named = t.guests.filter(Boolean);
+  $("#sheetMates").innerHTML = named.length
+    ? named.map((n, i) => `<span style="animation-delay:${120 + i * 50}ms">${esc(n)}</span>`).join("")
+    : `<span>Hələ qonaq yoxdur</span>`;
   sheet.classList.add("open");
 }
 function closeSheet() { sheet.classList.remove("open"); }
@@ -847,8 +868,8 @@ function select(t, guest, fromHall = false) {
     </div>
     ${t.label ? `<div class="table-label">${esc(t.label)}</div>` : ""}
     <div class="mates-title">${guest ? "Masa yoldaşlarınız" : "Bu masada əyləşənlər"}</div>
-    <div class="mates">${others.map((n, i) =>
-      `<span class="${guest && i === guest.seat ? "me" : ""}" style="animation-delay:${300 + i * 70}ms">${esc(n)}</span>`).join("")}</div>
+    <div class="mates">${others.map((n, i) => n ?
+      `<span class="${guest && i === guest.seat ? "me" : ""}" style="animation-delay:${300 + i * 70}ms">${esc(n)}</span>` : "").join("")}</div>
     <button class="goto" id="goto">Zalda göstər
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
   `;
@@ -1137,22 +1158,26 @@ await Promise.race([
   Promise.all([
     document.fonts.load('500 140px "Cormorant Garamond"'),
     document.fonts.load('300px "Great Vibes"'),
-    document.fonts.load('500 48px "Montserrat"'),
+    document.fonts.load('600 48px "Montserrat"'),
+    document.fonts.load('700 120px "Playfair Display"'),
   ]),
   new Promise(r => setTimeout(r, 2500)),
 ]).catch(() => {});
 
-function numberSprite(n) {
+function numberSprite(n, color = "#c79d5e") {
   const tex = canvasTex(256, 256, (g) => {
     g.beginPath(); g.arc(128, 128, 112, 0, TAU);
     g.fillStyle = "rgba(255,251,244,.96)"; g.fill();
-    g.lineWidth = 6; g.strokeStyle = "#c79d5e"; g.stroke();
+    g.lineWidth = 8; g.strokeStyle = color; g.stroke();
     g.beginPath(); g.arc(128, 128, 96, 0, TAU);
-    g.lineWidth = 1.5; g.strokeStyle = "rgba(184,146,90,.6)"; g.stroke();
-    g.fillStyle = "#3b2e28";
-    g.font = '500 130px "Cormorant Garamond", serif';
+    g.lineWidth = 1.5; g.strokeStyle = color; g.globalAlpha = 0.5; g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = color;
+    g.font = '600 32px "Montserrat", sans-serif';
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillText(String(n), 128, 138);
+    g.fillText("MASA", 128, 72);
+    g.font = '700 118px "Playfair Display", "Cormorant Garamond", serif';
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(n), 128, 150);
   });
   const mat = withBase(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
   const sp = new THREE.Sprite(mat);
@@ -1175,18 +1200,20 @@ function addCandles(g, mats, flames, spots) {
 }
 
 /* ---------- Round table ---------- */
-const R_CHAIR = 1.3;
+// 12 nəfərlik masa
+const R_TOP = 1.07, R_CHAIR = 1.44;
 function buildRoundTable(t) {
   const g = new THREE.Group();
   const mats = { cloth: MAT.cloth(), gold: MAT.gold(), cushion: MAT.cushion(), plate: MAT.plate(), flower: MAT.flower(), flame: MAT.flame(), people: MAT.people() };
   const emptyMat = MAT.gold(); emptyMat.transparent = true; emptyMat.opacity = 0.25;
   mats.empty = emptyMat;
+  if (t.color) { mats.cushion.color.set(t.color); mats.cushion.userData.base = mats.cushion.color.clone(); }
 
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.03, 0.74, 48, 1, true), mats.cloth);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(R_TOP - 0.01, R_TOP + 0.1, 0.74, 56, 1, true), mats.cloth);
   skirt.position.y = 0.37;
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.93, 0.93, 0.03, 48), mats.cloth);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(R_TOP, R_TOP, 0.03, 56), mats.cloth);
   top.position.y = 0.755;
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.935, 0.013, 8, 72), mats.gold);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(R_TOP + 0.005, 0.013, 8, 84), mats.gold);
   band.rotation.x = Math.PI / 2; band.position.y = 0.735;
   g.add(skirt, top, band);
 
@@ -1194,7 +1221,7 @@ function buildRoundTable(t) {
   const plate = new THREE.InstancedMesh(PLATE_GEO, mats.plate, SEATS);
   const m = new THREE.Matrix4();
   for (let i = 0; i < SEATS; i++) {
-    const a = i * TAU / SEATS, x = Math.sin(a) * 0.66, z = -Math.cos(a) * 0.66;
+    const a = i * TAU / SEATS, x = Math.sin(a) * (R_TOP - 0.27), z = -Math.cos(a) * (R_TOP - 0.27);
     charger.setMatrixAt(i, m.makeTranslation(x, 0.777, z));
     plate.setMatrixAt(i, m.makeTranslation(x, 0.79, z));
   }
@@ -1232,12 +1259,12 @@ function buildRoundTable(t) {
     chairs.push({ group: c, frame, base: frame.material, person });
   }
 
-  const sprite = numberSprite(t.no);
+  const sprite = numberSprite(t.no, t.color);
   sprite.position.y = 2.05;
   sprite.userData.noShadow = true;
   g.add(sprite);
 
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 1.4, 16), HIT_MAT);
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.4, 16), HIT_MAT);
   hit.position.y = 0.7; hit.userData.no = t.no; hit.userData.noShadow = true;
   g.add(hit);
 
@@ -1322,9 +1349,9 @@ function buildRoom() {
   scene.add(floor);
 
   // warm pool of light on the floor
-  const pool = new THREE.Mesh(new THREE.CircleGeometry(11, 64),
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(15, 64),
     new THREE.MeshBasicMaterial({ map: GLOW, color: 0xffcf96, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false }));
-  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.01, 1.5);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.01, 7);
   pool.userData.noShadow = true;
   scene.add(pool);
 
@@ -1410,7 +1437,7 @@ function buildRoom() {
 
   // string lights
   const bulbPos = [], wireMat = new THREE.LineBasicMaterial({ color: 0x5a4636, transparent: true, opacity: 0.55 });
-  [-3.4, 0.4, 4.2, 8.0, 11.8].forEach(z => {
+  [-3.4, 0.6, 4.6, 8.6, 12.6, 16.6, 20.6].forEach(z => {
     const pts = [];
     for (let i = 0; i <= 36; i++) {
       const x = -11 + 22 * i / 36;
@@ -1426,11 +1453,11 @@ function buildRoom() {
   scene.add(bulbs);
 
   // floating golden dust
-  const N = SMALL ? 90 : 170, dustPos = new Float32Array(N * 3);
+  const N = SMALL ? 120 : 230, dustPos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     dustPos[i * 3] = (Math.random() - 0.5) * 22;
     dustPos[i * 3 + 1] = 0.4 + Math.random() * 6;
-    dustPos[i * 3 + 2] = -6 + Math.random() * 18;
+    dustPos[i * 3 + 2] = -6 + Math.random() * 28;
   }
   const dust = new THREE.Points(
     new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(dustPos, 3)),
@@ -1442,10 +1469,12 @@ function buildRoom() {
 /* ---------- Lights ---------- */
 scene.add(new THREE.HemisphereLight(0xffe6c8, 0x2a1c14, 1.1));
 const key = new THREE.DirectionalLight(0xffdab0, 2.3);
-key.position.set(7, 15, 10);
+key.position.set(7, 16, 18);
+key.target.position.set(0, 0, 7);
+scene.add(key.target);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 45 });
+Object.assign(key.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 55 });
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.03;
 scene.add(key);
@@ -1472,10 +1501,10 @@ scene.traverse(o => {
 });
 
 // focus ring + glow under the chosen table
-const ring = new THREE.Mesh(new THREE.RingGeometry(1.78, 1.86, 96),
+const ring = new THREE.Mesh(new THREE.RingGeometry(1.98, 2.06, 96),
   new THREE.MeshBasicMaterial({ color: 0xf0c47e, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 ring.rotation.x = -Math.PI / 2;
-const halo = new THREE.Mesh(new THREE.CircleGeometry(2.3, 64),
+const halo = new THREE.Mesh(new THREE.CircleGeometry(2.55, 64),
   new THREE.MeshBasicMaterial({ map: GLOW, color: 0xe8b874, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
 halo.rotation.x = -Math.PI / 2;
 scene.add(ring, halo);
@@ -1514,25 +1543,26 @@ function burst(at) {
 
 /* ---------- Layout & camera framing ---------- */
 let cols = 0, bounds = { minZ: -6.2, maxZ: 6, halfW: 6 };
-function layout(aspect) {
-  const c = aspect < 0.95 ? 2 : 3;
-  if (c === cols) return false;
-  cols = c;
-  const rows = Math.ceil(S.TABLES.length / cols);
+const X_OUT = 6.4, X_IN = 3.2, ROW_Z = 3.55, Z0 = 0.9;
+function layout() {
+  if (cols) return false;
+  cols = 2;
+  const half = Math.ceil(S.TABLES.length / 2);
   S.TABLES.forEach((t, i) => {
-    const col = i % cols, row = Math.floor(i / cols);
-    T.get(t.no).group.position.set((col - (cols - 1) / 2) * 4.1, 0, 0.5 + row * 4.0);
+    const side = i < half ? -1 : 1, row = i < half ? i : i - half;
+    const x = side * (row % 2 ? X_IN : X_OUT);
+    T.get(t.no).group.position.set(x, 0, Z0 + row * ROW_Z);
   });
-  bounds = { minZ: -6.2, maxZ: 0.5 + (rows - 1) * 4 + 1.8, halfW: Math.max(4.4, (cols - 1) / 2 * 4.1 + 1.8) };
+  bounds = { minZ: -6.2, maxZ: Z0 + (half - 1) * ROW_Z + 1.9, halfW: X_OUT + 1.9 };
   return true;
 }
 function overviewView() {
   const e = camera.aspect < 0.95 ? 1.02 : 0.92;
-  const cz = (bounds.minZ + bounds.maxZ) / 2 + 0.6;
+  const cz = (bounds.minZ + bounds.maxZ) / 2 + 3.4;
   const halfD = (bounds.maxZ - bounds.minZ) / 2;
   const vf = THREE.MathUtils.degToRad(camera.fov);
   const hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-  const dist = Math.max(bounds.halfW / Math.tan(hf / 2), (halfD * Math.sin(e) + 1.2) / Math.tan(vf / 2)) * 1.05;
+  const dist = Math.max(bounds.halfW / Math.tan(hf / 2), (halfD * Math.sin(e) + 1.2) / Math.tan(vf / 2)) * 1.2;
   const tgt = new V3(0, 0.4, cz);
   return { pos: tgt.clone().add(new V3(0, Math.sin(e), Math.cos(e)).multiplyScalar(dist)), tgt };
 }
