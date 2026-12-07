@@ -339,6 +339,7 @@
     height:min(74vh,660px);min-height:440px;border-radius:32px;overflow:hidden;
     background:#1b1411;border:1px solid var(--line);box-shadow:var(--shadow);
   }
+  @media (pointer:coarse){ .hall3d{height:min(62vh,560px);min-height:380px} }
   .mode-3d .hall3d{display:block}
   .mode-3d .hall{display:none}
   .h3d-canvas{position:absolute;inset:0}
@@ -367,6 +368,21 @@
     opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .4s,transform .4s,background .3s;
   }
   .hall3d.focused .h3d-reset{opacity:1;transform:none;pointer-events:auto}
+  .h3d-full{
+    position:absolute;right:14px;bottom:12px;z-index:2;cursor:pointer;
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;
+    border:1px solid rgba(217,191,143,.35);background:rgba(27,20,17,.55);backdrop-filter:blur(6px);
+    color:var(--gold-soft);transition:background .3s;
+  }
+  .h3d-full:hover{background:rgba(184,146,90,.35)}
+  .h3d-full .ic-close{display:none}
+  .hall3d.full .h3d-full .ic-open{display:none}
+  .hall3d.full .h3d-full .ic-close{display:block}
+  .hall3d.full{
+    position:fixed;inset:0;z-index:25;margin:0;width:100%;height:100vh;height:100dvh;min-height:0;
+    border-radius:0;border:0;
+  }
+  body.no-scroll{overflow:hidden}
   .h3d-reset:hover{background:rgba(184,146,90,.35)}
   .h3d-title{
     position:absolute;top:16px;left:18px;z-index:2;pointer-events:none;
@@ -508,6 +524,10 @@
       <button class="h3d-reset" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         Ümumi görünüş
+      </button>
+      <button class="h3d-full" type="button" aria-label="Tam ekran" title="Tam ekran">
+        <svg class="ic-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="ic-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
       </button>
       <div class="h3d-names"></div>
       <div class="h3d-hint"></div>
@@ -944,7 +964,7 @@ const TAU = Math.PI * 2;
 const V3 = THREE.Vector3;
 
 host.querySelector(".h3d-hint").textContent = TOUCH
-  ? "İki barmaqla fırladın · Masaya toxunun"
+  ? "Barmaqla fırladın · Masaya toxunun"
   : "Sürüşdürərək fırladın · Masaya klikləyin";
 
 /* ---------- Renderer ---------- */
@@ -979,9 +999,11 @@ controls.maxPolarAngle = 1.38;
 controls.rotateSpeed = 0.6;
 controls.autoRotateSpeed = 0.35;
 if (TOUCH) {
-  // bir barmaq səhifəni sürüşdürsün, iki barmaq zalı fırlatsın
-  controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
-  renderer.domElement.style.touchAction = "pan-y";
+  // bir barmaq zalı fırlatsın, iki barmaq yaxınlaşdırsın; zal üzərində səhifə sürüşməsin
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  renderer.domElement.style.touchAction = "none";
+  host.style.touchAction = "none";
+  host.style.overscrollBehavior = "contain";
 }
 
 /* ---------- Helpers ---------- */
@@ -1695,6 +1717,31 @@ const api = {
   setActive(on) { active = on; if (on) resize(); updateRunning(); },
 };
 host.querySelector(".h3d-reset").addEventListener("click", () => api.overview());
+
+/* ---------- Tam ekran ---------- */
+// CSS ilə bütün ekranı tutur (iPhone-da da işləyir); brauzer icazə verirsə, ünvan zolağını da gizlədir.
+// Masa kartı (.sheet) zalın xaricində olduğundan, native fullscreen bütün səhifəyə tətbiq olunur.
+const fullBtn = host.querySelector(".h3d-full");
+const docEl = document.documentElement;
+function setFull(on) {
+  host.classList.toggle("full", on);
+  document.body.classList.toggle("no-scroll", on);
+  fullBtn.setAttribute("aria-label", on ? "Tam ekrandan çıx" : "Tam ekran");
+  fullBtn.title = fullBtn.getAttribute("aria-label");
+  if (on) {
+    if (docEl.requestFullscreen && !document.fullscreenElement) docEl.requestFullscreen().catch(() => {});
+  } else {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    host.scrollIntoView({ block: "center" });
+  }
+}
+fullBtn.addEventListener("click", () => setFull(!host.classList.contains("full")));
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && host.classList.contains("full")) setFull(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && host.classList.contains("full")) setFull(false);
+});
 
 /* ---------- Picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
