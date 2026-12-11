@@ -468,7 +468,22 @@
     border:1px solid var(--line);background:var(--ivory);font:inherit;font-size:14px;color:var(--ink);
     text-align:center;outline:none;position:relative;
   }
-  .photo-name:focus{border-color:var(--gold)}
+  .photo-name:focus,.photo-wish:focus{border-color:var(--gold)}
+  .photo-name.invalid{border-color:#b4574a;box-shadow:0 0 0 3px rgba(180,87,74,.15)}
+  .photo-wish{
+    display:block;width:100%;margin:12px auto 0;padding:14px 18px;border-radius:20px;resize:vertical;min-height:90px;
+    border:1px solid var(--line);background:var(--ivory);font:inherit;font-size:14px;line-height:1.5;color:var(--ink);
+    outline:none;position:relative;
+  }
+  .photo-send{margin-top:18px;position:relative}
+  .photo-send:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+  .photo-list li .rm{
+    position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;
+    background:rgba(59,46,40,.6);color:#fff;font-size:16px;line-height:24px;
+  }
+  .photo-list li:not(.pending) .rm,.photo-card.sending .rm{display:none}
+  .photo-list li.pending .st{display:none}
+  .photo-card.sending .photo-actions{opacity:.45;pointer-events:none}
   .photo-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:20px;position:relative}
   .photo-list:empty{display:none}
   .photo-list li{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--ivory);border:1px solid var(--line)}
@@ -514,16 +529,7 @@
   .cam-shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
   .cam-shutter:active i{transform:scale(.86)}
   .cam-flip{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
-  .cam-last{position:relative;width:50px;height:50px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.1)}
-  .cam-last img{width:100%;height:100%;object-fit:cover;display:none}
-  .cam-last.has img{display:block}
-  .cam-last b{
-    position:absolute;right:-1px;bottom:-1px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
-    background:var(--gold);color:#fff;font-size:11px;line-height:20px;text-align:center;display:none;
-  }
-  .cam-last.has b{display:block}
-  .cam-last.pop{animation:camPop .35s ease}
-  @keyframes camPop{50%{transform:scale(1.15)}}
+  .cam-spacer{width:50px;height:50px}
 
   footer{text-align:center;padding:30px 16px 60px;color:var(--ink-soft)}
   footer .script{font-family:"Great Vibes",cursive;font-size:38px;color:var(--gold-deep)}
@@ -662,8 +668,13 @@
           <input type="file" id="galIn" accept="image/*" multiple>
         </label>
       </div>
-      <input class="photo-name" id="photoName" type="text" maxlength="60" autocomplete="name" placeholder="Adınız (istəyə görə)" aria-label="Adınız">
       <ul class="photo-list" id="photoList"></ul>
+      <input class="photo-name" id="photoName" type="text" maxlength="60" autocomplete="name" placeholder="Adınız *" aria-label="Adınız" required>
+      <textarea class="photo-wish" id="photoWish" rows="3" maxlength="800" placeholder="Bəy və gəlinə arzularınız (istəyə görə)" aria-label="Bəy və gəlinə arzularınız"></textarea>
+      <button type="button" class="goto photo-send" id="photoSend" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        <span>Göndər</span>
+      </button>
       <p class="photo-note" id="photoNote" aria-live="polite"></p>
     </div>
   </section>
@@ -675,7 +686,7 @@
     <button type="button" class="cam-x" id="camClose" aria-label="Bağla">×</button>
     <div class="cam-msg" id="camMsg"></div>
     <div class="cam-bar">
-      <div class="cam-last" id="camLast" aria-live="polite"><img alt=""><b></b></div>
+      <span class="cam-spacer"></span>
       <button type="button" class="cam-shutter" id="camShot" aria-label="Şəkil çək"><i></i></button>
       <button type="button" class="cam-flip" id="camFlip" aria-label="Kameranı çevir">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7h-3l-2-3H9L7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1z"/><path d="M15.5 12.5A3.5 3.5 0 0 0 9 11"/><path d="M8.5 13.5A3.5 3.5 0 0 0 15 15"/><path d="M9 8.8V11h2.2M15 17.2V15h-2.2"/></svg>
@@ -1052,14 +1063,14 @@ function select(t, guest, fromHall = false) {
 }
 
 /* ---------- Şəkil paylaşma (Telegram qrupuna) ---------- */
+// Şəkillər əvvəlcə siyahıya yığılır, "Göndər" basılanda hamısı birlikdə göndərilir.
 const photoCard = $("#photoCard"), photoList = $("#photoList"), photoNote = $("#photoNote");
-const photoName = $("#photoName");
-try { photoName.value = localStorage.getItem("guestName") || ""; } catch (e) {}
-photoName.addEventListener("change", () => { try { localStorage.setItem("guestName", photoName.value.trim()); } catch (e) {} });
+const photoName = $("#photoName"), photoWish = $("#photoWish"), photoSend = $("#photoSend");
 
 const setNote = (text, cls = "") => { photoNote.textContent = text; photoNote.className = "photo-note " + cls; };
 if (!PHOTO_UPLOAD_URL) {
   photoCard.classList.add("off");
+  photoSend.hidden = true;
   setNote("Şəkil yükləmə tezliklə aktiv olacaq.");
 }
 
@@ -1090,68 +1101,137 @@ const toBase64 = blob => new Promise((res, rej) => {
   r.onerror = rej;
   r.readAsDataURL(blob);
 });
+async function post(payload) {
+  const res = await fetch(PHOTO_UPLOAD_URL, {
+    method: "POST",
+    // text/plain — Google Apps Script əlavə CORS yoxlaması (preflight) istəməsin
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || "Xəta");
+}
 
-const queue = [];
-let uploading = false, sentCount = 0;
+let items = [];          // { file, li, state: "pending" | "busy" | "done" | "err" }
+let uploading = false;
+const left = () => items.filter(i => i.state !== "done");
+
+function updateSend() {
+  const n = left().length, wish = photoWish.value.trim();
+  photoSend.disabled = uploading || (!n && !wish);
+  photoSend.querySelector("span").textContent =
+    uploading ? "Göndərilir…" : n ? `Göndər · ${n} şəkil` : wish ? "Arzunu göndər" : "Göndər";
+}
+function setState(it, state) {
+  it.state = state;
+  it.li.className = state;
+  it.li.querySelector(".st").textContent = state === "done" ? "✓" : state === "err" ? "!" : "";
+}
 function addPhotos(files) {
   [...files].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name)).forEach(file => {
     const li = document.createElement("li");
-    li.className = "busy";
     const img = document.createElement("img");
     img.alt = "";
     img.src = URL.createObjectURL(file);
-    img.onload = () => URL.revokeObjectURL(img.src);
-    li.append(img, Object.assign(document.createElement("span"), { className: "st" }));
+    const rm = Object.assign(document.createElement("button"), { type: "button", className: "rm", textContent: "×" });
+    rm.setAttribute("aria-label", "Şəkli sil");
+    li.append(img, rm, Object.assign(document.createElement("span"), { className: "st" }));
     photoList.appendChild(li);
-    queue.push({ file, li });
+    const it = { file, li, url: img.src };
+    rm.addEventListener("click", () => {
+      URL.revokeObjectURL(it.url);
+      li.remove();
+      items = items.filter(x => x !== it);
+      updateSend();
+    });
+    setState(it, "pending");
+    items.push(it);
   });
-  if (queue.length) { setNote("Yüklənir…"); pump(); }
+  setNote("");
+  updateSend();
 }
-async function pump() {
+function clearForm() {
+  items.forEach(it => URL.revokeObjectURL(it.url));
+  items = [];
+  photoList.innerHTML = "";
+  photoName.value = "";
+  photoWish.value = "";
+  updateSend();
+}
+
+async function sendAll() {
   if (uploading) return;
+  const name = photoName.value.trim();
+  if (!name) {
+    photoName.classList.add("invalid");
+    photoName.focus();
+    setNote("Zəhmət olmasa, adınızı yazın.", "bad");
+    return;
+  }
+  const todo = left();
+  let wish = photoWish.value.trim();
+  if (!todo.length && !wish) return;
+
   uploading = true;
-  while (queue.length) {
-    const job = queue.shift();
-    const st = job.li.querySelector(".st");
-    job.li.className = "busy"; st.textContent = "";
+  photoCard.classList.add("sending");
+  photoName.disabled = photoWish.disabled = true;
+  setNote(todo.length ? "Şəkillər göndərilir, səhifəni bağlamayın…" : "Göndərilir…");
+  updateSend();
+
+  let sent = 0;
+  for (const it of todo) {
+    setState(it, "busy");
     try {
-      const blob = await shrink(job.file);
+      const blob = await shrink(it.file);
       if (blob.size > 20 * 1024 * 1024) throw new Error("Şəkil çox böyükdür");
-      const res = await fetch(PHOTO_UPLOAD_URL, {
-        method: "POST",
-        // text/plain — Google Apps Script əlavə CORS yoxlaması (preflight) istəməsin
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ name: photoName.value.trim(), mime: blob.type || "image/jpeg", data: await toBase64(blob) }),
-      });
-      const out = await res.json();
-      if (!out.ok) throw new Error(out.error || "Xəta");
-      job.li.className = "done"; st.textContent = "✓";
-      sentCount++;
-      camToast("✓ Alboma göndərildi");
+      // arzu ilk şəklin altında yazılır
+      await post({ name, wish: wish || undefined, mime: blob.type || "image/jpeg", data: await toBase64(blob) });
+      setState(it, "done");
+      wish = "";
+      sent++;
     } catch (e) {
-      console.warn("Şəkil yüklənmədi:", e);
-      camToast("Göndərilmədi — sonra şəklə toxunun");
-      job.li.className = "err"; st.textContent = "!";
-      job.li.title = "Yenidən cəhd etmək üçün toxunun";
-      job.li.onclick = () => { job.li.onclick = null; queue.push(job); setNote("Yüklənir…"); pump(); };
+      console.warn("Şəkil göndərilmədi:", e);
+      setState(it, "err");
     }
   }
-  uploading = false;
-  const failed = photoList.querySelectorAll("li.err").length;
-  if (failed) setNote(`${failed} şəkil yüklənmədi — internetinizi yoxlayıb şəklə toxunun.`, "bad");
-  else {
-    setNote(`Təşəkkür edirik! ${sentCount} şəkil bəy və gəlinin albomuna əlavə olundu ♡`, "ok");
-    burst(photoCard);
+  // şəkil yoxdursa (və ya hamısı alınmayıbsa), arzu ayrıca mesaj kimi gedir
+  let wishFailed = false;
+  if (wish && !left().some(i => i.state === "err")) {
+    try { await post({ name, wish }); wish = ""; }
+    catch (e) { console.warn("Arzu göndərilmədi:", e); wishFailed = true; }
   }
+
+  uploading = false;
+  photoCard.classList.remove("sending");
+  photoName.disabled = photoWish.disabled = false;
+
+  const failed = left().length;
+  if (failed || wishFailed) {
+    setNote(failed
+      ? `${failed} şəkil göndərilmədi. İnternetinizi yoxlayıb yenidən "Göndər"ə basın.`
+      : `Arzunuz göndərilmədi. İnternetinizi yoxlayıb yenidən "Göndər"ə basın.`, "bad");
+    updateSend();
+    return;
+  }
+  setNote(sent
+    ? `Təşəkkür edirik, ${name}! ${sent} şəkil bəy və gəlinə göndərildi ♡`
+    : `Təşəkkür edirik, ${name}! Arzunuz bəy və gəlinə çatdırıldı ♡`, "ok");
+  burst(photoCard);
+  clearForm();
 }
+
+photoSend.addEventListener("click", sendAll);
+photoWish.addEventListener("input", updateSend);
+photoName.addEventListener("input", () => { if (photoName.value.trim()) photoName.classList.remove("invalid"); });
 ["#camIn", "#galIn"].forEach(sel => $(sel).addEventListener("change", e => {
   if (PHOTO_UPLOAD_URL) addPhotos(e.target.files);
   e.target.value = "";   // eyni şəkli yenidən seçmək mümkün olsun
 }));
 
-/* ---------- Canlı kamera: saytdan çıxmadan ardıcıl şəkil çəkmək ---------- */
-const cam = $("#cam"), camVideo = $("#camVideo"), camLast = $("#camLast"), camMsg = $("#camMsg");
-let camStream = null, camFacing = "environment", camShots = 0, camToastT = 0;
+
+/* ---------- Canlı kamera: hər çəkilişdən sonra bağlanır, şəkil siyahıya düşür ---------- */
+const cam = $("#cam"), camVideo = $("#camVideo"), camMsg = $("#camMsg");
+let camStream = null, camFacing = "environment", camToastT = 0;
 function camToast(text) {
   if (cam.hidden) return;
   camMsg.textContent = text;
@@ -1175,7 +1255,7 @@ function stopStream() {
   camVideo.srcObject = null;
 }
 async function openCam() {
-  if (!PHOTO_UPLOAD_URL) return;
+  if (!PHOTO_UPLOAD_URL || uploading) return;
   // canlı kamera yalnız https-də (və ya localhost-da) işləyir; olmasa telefonun öz kamerası
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("#camIn").click(); return; }
   cam.hidden = false;
@@ -1192,7 +1272,6 @@ function closeCam() {
   stopStream();
   cam.hidden = true;
   document.body.classList.remove("no-scroll");
-  if (camShots) $("#photos").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function snap() {
   const w = camVideo.videoWidth, h = camVideo.videoHeight;
@@ -1205,23 +1284,18 @@ function snap() {
   const flash = $("#camFlash");
   flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
   if (navigator.vibrate) navigator.vibrate(30);
+  stopStream();   // kadr götürüldü — kamera dərhal sönür
   c.toBlob(blob => {
-    if (!blob) return;
-    camShots++;
-    const img = camLast.querySelector("img");
-    if (img.src) URL.revokeObjectURL(img.src);
-    img.src = URL.createObjectURL(blob);
-    camLast.querySelector("b").textContent = camShots;
-    camLast.classList.add("has");
-    camLast.classList.remove("pop"); void camLast.offsetWidth; camLast.classList.add("pop");
-    camToast("Göndərilir…");
-    addPhotos([new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" })]);
+    setTimeout(() => {
+      closeCam();
+      if (blob) addPhotos([new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" })]);
+      $("#photoList").scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 250);   // flaş effekti görünsün
   }, "image/jpeg", 0.9);
 }
 $("#camBtn").addEventListener("click", openCam);
 $("#camClose").addEventListener("click", closeCam);
 $("#camShot").addEventListener("click", snap);
-camLast.addEventListener("click", closeCam);
 $("#camFlip").addEventListener("click", async () => {
   camFacing = camFacing === "environment" ? "user" : "environment";
   try { await startStream(); } catch (e) { camToast("Bu kamera açılmadı"); }
@@ -1233,6 +1307,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopStream();
   else startStream().catch(closeCam);
 });
+
 
 /* ---------- Gold sparkle burst ---------- */
 function burst(el) {

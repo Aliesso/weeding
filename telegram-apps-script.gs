@@ -51,6 +51,21 @@ const PHOTO_LIMIT = 10 * 1024 * 1024;     // Telegram "photo" üçün 10 MB qəb
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
+    const who = String(body.name || "")
+      .replace(/[\u0000-\u001f<>]/g, "")
+      .trim()
+      .slice(0, 60);
+    if (!who) throw new Error("Ad yazılmayıb");
+    // arzu: istəyə görədir; Telegram şəkil altı yazını 1024 simvolla məhdudlaşdırır
+    const wish = String(body.wish || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, 850);
+
+    // yalnız arzu (şəkilsiz) — adi mesaj kimi
+    if (!body.data) {
+      if (!wish) throw new Error("Boş mesaj");
+      tg("sendMessage", { text: `💌 ${who}:\n\n${wish}` });
+      return json({ ok: true });
+    }
+
     const mime = String(body.mime || "");
     if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(mime)) throw new Error("Yalnız şəkil qəbul olunur");
 
@@ -58,10 +73,6 @@ function doPost(e) {
     if (!bytes.length) throw new Error("Boş fayl");
     if (bytes.length > MAX_BYTES) throw new Error("Şəkil çox böyükdür");
 
-    const who = String(body.name || "")
-      .replace(/[\u0000-\u001f<>]/g, "")
-      .trim()
-      .slice(0, 60) || "Qonaq";
     const now = new Date();
     const ext = mime.split("/")[1].replace("jpeg", "jpg");
     const fileName = `${Utilities.formatDate(now, TIMEZONE, "yyyy-MM-dd_HH-mm-ss")}_${who}.${ext}`;
@@ -69,7 +80,9 @@ function doPost(e) {
 
     // HEIC-i Telegram foto kimi göstərə bilmir — onu da fayl kimi göndəririk
     const asFile = SEND_AS_FILE || bytes.length > PHOTO_LIMIT || /heic|heif/.test(mime);
-    const payload = { caption: `📸 ${who} · ${Utilities.formatDate(now, TIMEZONE, "HH:mm")}` };
+    let caption = `📸 ${who} · ${Utilities.formatDate(now, TIMEZONE, "HH:mm")}`;
+    if (wish) caption += `\n\n💌 ${wish}`;
+    const payload = { caption };
     payload[asFile ? "document" : "photo"] = blob;
     tg(asFile ? "sendDocument" : "sendPhoto", payload);
 
