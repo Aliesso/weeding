@@ -481,7 +481,7 @@
     position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;
     background:rgba(59,46,40,.6);color:#fff;font-size:16px;line-height:24px;
   }
-  .photo-list li:not(.pending) .rm,.photo-card.sending .rm{display:none}
+  .photo-list li:not(.pending):not(.err) .rm,.photo-card.sending .rm{display:none}
   .photo-list li.pending .st{display:none}
   .photo-card.sending .photo-actions{opacity:.45;pointer-events:none}
   .photo-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:20px;position:relative}
@@ -495,7 +495,7 @@
   }
   .photo-list li.busy .st{border:2px solid rgba(255,255,255,.4);border-top-color:#fff;background:rgba(59,46,40,.35);animation:spin 1s linear infinite}
   .photo-list li.done .st{background:#5b9a6b}
-  .photo-list li.err{cursor:pointer}
+  .photo-list li.wait .st{background:#c49a3c;animation:spin 2.4s linear infinite}
   .photo-list li.err .st{background:#b4574a}
   .photo-note{margin-top:16px;font-size:13px;color:var(--ink-soft);line-height:1.6;min-height:1.6em;position:relative}
   .photo-note.ok{color:#4f8a5f}
@@ -528,6 +528,31 @@
   }
   .cam-shutter i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
   .cam-shutter:active i{transform:scale(.86)}
+  /* video rejimi: qırmızı düymə, yazılanda kvadrata çevrilir */
+  .cam.video .cam-shutter i{background:#e5484d;transition:transform .12s,border-radius .2s}
+  .cam.rec .cam-shutter i{transform:scale(.5);border-radius:8px}
+  .cam-modes{display:flex;justify-content:center;gap:6px;padding:12px 0 0;background:#000}
+  .cam-modes button{
+    border:0;background:transparent;color:rgba(255,255,255,.6);font:inherit;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;padding:7px 14px;border-radius:999px;cursor:pointer;
+  }
+  .cam-modes button.on{color:#fff;background:rgba(255,255,255,.16)}
+  .cam.rec .cam-modes,.cam.rec .cam-flip{visibility:hidden}
+  .cam-timer{
+    position:absolute;left:50%;top:max(22px,env(safe-area-inset-top));transform:translateX(-50%);display:none;
+    align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;
+    font-size:14px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px);
+  }
+  .cam-timer::before{content:"";width:9px;height:9px;border-radius:50%;background:#e5484d;animation:recBlink 1s steps(2) infinite}
+  @keyframes recBlink{50%{opacity:0}}
+  .cam.rec .cam-timer{display:flex}
+  .cam.rec .cam-msg{display:none}
+  .photo-list video{width:100%;height:100%;object-fit:cover;display:block;background:#2b2320;transition:opacity .3s}
+  .photo-list li.busy video{opacity:.55}
+  .photo-list li .dur{
+    position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:rgba(59,46,40,.6);
+    color:#fff;font-size:11px;line-height:18px;pointer-events:none;
+  }
   .cam-flip{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;display:grid;place-items:center}
   .cam-spacer{width:50px;height:50px}
 
@@ -652,20 +677,21 @@
   <!-- ========== PHOTOS ========== -->
   <section class="block" id="photos">
     <h2 class="title reveal">Anlarınızı <em>paylaşın</em></h2>
-    <p class="subtitle reveal">Çəkdiyiniz şəkillər birbaşa bəy və gəlinin albomuna düşəcək</p>
+    <p class="subtitle reveal">Çəkdiyiniz şəkil və videolar birbaşa bəy və gəlinə çatacaq</p>
 
     <div class="photo-card reveal" id="photoCard">
       <div class="photo-actions">
         <button type="button" class="goto photo-btn" id="camBtn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
-          Şəkil çək
+          Şəkil · Video çək
         </button>
         <!-- canlı kamera açılmasa (köhnə brauzer, icazə yoxdur) telefonun öz kamerası açılır -->
         <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+        <input type="file" id="vidIn" accept="video/*" capture="environment" hidden>
         <label class="photo-btn alt">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
           Qalereyadan
-          <input type="file" id="galIn" accept="image/*" multiple>
+          <input type="file" id="galIn" accept="image/*,video/*" multiple>
         </label>
       </div>
       <ul class="photo-list" id="photoList"></ul>
@@ -685,6 +711,11 @@
     <div class="cam-flash" id="camFlash"></div>
     <button type="button" class="cam-x" id="camClose" aria-label="Bağla">×</button>
     <div class="cam-msg" id="camMsg"></div>
+    <div class="cam-timer" id="camTimer">0:00</div>
+    <div class="cam-modes" id="camModes">
+      <button type="button" data-mode="photo" class="on">Şəkil</button>
+      <button type="button" data-mode="video">Video</button>
+    </div>
     <div class="cam-bar">
       <span class="cam-spacer"></span>
       <button type="button" class="cam-shutter" id="camShot" aria-label="Şəkil çək"><i></i></button>
@@ -1062,8 +1093,8 @@ function select(t, guest, fromHall = false) {
   if (mode === "2d") burst(el);
 }
 
-/* ---------- Şəkil paylaşma (Telegram qrupuna) ---------- */
-// Şəkillər əvvəlcə siyahıya yığılır, "Göndər" basılanda hamısı birlikdə göndərilir.
+/* ---------- Şəkil və video paylaşma (Telegram qrupuna) ---------- */
+// Fayllar əvvəlcə siyahıya yığılır, "Göndər" basılanda hamısı birlikdə göndərilir.
 const photoCard = $("#photoCard"), photoList = $("#photoList"), photoNote = $("#photoNote");
 const photoName = $("#photoName"), photoWish = $("#photoWish"), photoSend = $("#photoSend");
 
@@ -1073,6 +1104,10 @@ if (!PHOTO_UPLOAD_URL) {
   photoSend.hidden = true;
   setNote("Şəkil yükləmə tezliklə aktiv olacaq.");
 }
+
+const MB = 1024 * 1024;
+const VIDEO_MAX_MB = 25;    // Google script-in rahat qəbul etdiyi ölçü (telegram-apps-script.gs-də də 25)
+const VIDEO_MAX_SEC = 30;   // kamerada video yazma müddəti
 
 // Şəkli kiçildib JPEG edirik: telefon şəkilləri 5–10 MB olur, bu isə ~1 MB-a endirir
 const MAX_SIDE = 2560;
@@ -1101,62 +1136,220 @@ const toBase64 = blob => new Promise((res, rej) => {
   r.onerror = rej;
   r.readAsDataURL(blob);
 });
+// Server cavabını təsnif edirik: internet/Telegram problemi → sonra yenidən; qayda pozulub → yox
 async function post(payload) {
-  const res = await fetch(PHOTO_UPLOAD_URL, {
-    method: "POST",
-    // text/plain — Google Apps Script əlavə CORS yoxlaması (preflight) istəməsin
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload),
-  });
-  const out = await res.json();
-  if (!out.ok) throw new Error(out.error || "Xəta");
+  if (!navigator.onLine) throw Object.assign(new Error("offline"), { retry: true });
+  let out;
+  try {
+    const res = await fetch(PHOTO_UPLOAD_URL, {
+      method: "POST",
+      // text/plain — Google Apps Script əlavə CORS yoxlaması (preflight) istəməsin
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    });
+    out = await res.json();
+  } catch (e) {
+    throw Object.assign(new Error("network"), { retry: true });
+  }
+  if (!out.ok) throw Object.assign(new Error(out.error || "Xəta"), { retry: !!out.retry, retryAfter: out.retryAfter || 0 });
 }
 
-let items = [];          // { file, li, state: "pending" | "busy" | "done" | "err" }
-let uploading = false;
-const left = () => items.filter(i => i.state !== "done");
+const isVideo = f => (f.type || "").startsWith("video/") || /\.(mp4|m4v|mov|webm|3gp)$/i.test(f.name);
+const isImage = f => (f.type || "").startsWith("image/") || /\.(heic|heif)$/i.test(f.name);
+function videoMime(f) {
+  const t = (f.type || "").split(";")[0];
+  if (t.startsWith("video/")) return t;
+  if (/\.mov$/i.test(f.name)) return "video/quicktime";
+  if (/\.webm$/i.test(f.name)) return "video/webm";
+  if (/\.3gp$/i.test(f.name)) return "video/3gpp";
+  return "video/mp4";
+}
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+// "3 şəkil, 1 video"
+function countLabel(list) {
+  const v = list.filter(i => i.video).length, p = list.length - v;
+  return [p && `${p} şəkil`, v && `${v} video`].filter(Boolean).join(", ");
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// Telefonun anonim ID-si — server bir telefondan gələn faylların sayını məhdudlaşdırır
+const DEVICE = (() => {
+  try {
+    let d = localStorage.getItem("nisan-device");
+    if (!d) { d = uid() + uid(); localStorage.setItem("nisan-device", d); }
+    return d;
+  } catch (e) { return "anon"; }
+})();
+
+/* --- Göndəriləcəklər növbəsi: telefonun yaddaşında (IndexedDB) saxlanır.
+       İnternet kəsilsə də, səhifə bağlansa da fayl itmir — sonra özü göndərilir. --- */
+const store = (() => {
+  const mem = new Map();   // IndexedDB işləməsə (məs. gizli rejim) — yaddaşda
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("nisan-outbox", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("jobs", { keyPath: "id" });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const t = db.transaction("jobs", mode);
+      const req = fn(t.objectStore("jobs"));
+      t.oncomplete = () => res(req && req.result);
+      t.onerror = () => rej(t.error);
+    });
+  };
+  return {
+    async put(j) { mem.set(j.id, j); try { await tx("readwrite", s => s.put(j)); } catch (e) {} },
+    async del(id) { mem.delete(id); try { await tx("readwrite", s => s.delete(id)); } catch (e) {} },
+    async all() {
+      let saved = [];
+      try { saved = await tx("readonly", s => s.getAll()) || []; } catch (e) {}
+      const m = new Map(saved.map(j => [j.id, j]));
+      mem.forEach((j, id) => m.set(id, j));
+      return [...m.values()].sort((a, b) => a.t - b.t);
+    },
+  };
+})();
+
+let items = [];          // { file, li, url, video, job, state: "pending" | "busy" | "wait" | "done" | "err" }
+const byJob = new Map(); // növbədəki iş → ekrandakı kart
+const jobState = new Map();
+let uploading = false, lastError = "";
+const pendingItems = () => items.filter(i => i.state === "pending");
 
 function updateSend() {
-  const n = left().length, wish = photoWish.value.trim();
+  const n = pendingItems().length, wish = photoWish.value.trim();
   photoSend.disabled = uploading || (!n && !wish);
   photoSend.querySelector("span").textContent =
-    uploading ? "Göndərilir…" : n ? `Göndər · ${n} şəkil` : wish ? "Arzunu göndər" : "Göndər";
+    uploading ? "Göndərilir…" : n ? `Göndər · ${countLabel(pendingItems())}` : wish ? "Arzunu göndər" : "Göndər";
 }
 function setState(it, state) {
   it.state = state;
   it.li.className = state;
-  it.li.querySelector(".st").textContent = state === "done" ? "✓" : state === "err" ? "!" : "";
+  it.li.querySelector(".st").textContent = { done: "✓", err: "!", wait: "↻" }[state] || "";
 }
-function addPhotos(files) {
-  [...files].filter(f => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name)).forEach(file => {
+function removeItem(it) {
+  URL.revokeObjectURL(it.url);
+  it.li.remove();
+  items = items.filter(x => x !== it);
+}
+function addFiles(files, meta = {}) {
+  let tooBig = 0;
+  [...files].forEach(file => {
+    const video = isVideo(file);
+    if (!video && !isImage(file)) return;
+    if (video && file.size > VIDEO_MAX_MB * MB) { tooBig++; return; }
+
     const li = document.createElement("li");
-    const img = document.createElement("img");
-    img.alt = "";
-    img.src = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);
+    if (video) {
+      // #t=0.1 — iPhone-da ilk kadr önizləmə kimi görünsün
+      const v = Object.assign(document.createElement("video"), { muted: true, playsInline: true, preload: "metadata", src: url + "#t=0.1" });
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      const dur = Object.assign(document.createElement("span"), { className: "dur", textContent: "▶" });
+      const show = s => { if (isFinite(s) && s > 0) dur.textContent = "▶ " + fmtDur(s); };
+      if (meta.duration) show(meta.duration);
+      else v.addEventListener("loadedmetadata", () => show(v.duration));
+      li.append(v, dur);
+    } else {
+      li.append(Object.assign(document.createElement("img"), { alt: "", src: url }));
+    }
     const rm = Object.assign(document.createElement("button"), { type: "button", className: "rm", textContent: "×" });
-    rm.setAttribute("aria-label", "Şəkli sil");
-    li.append(img, rm, Object.assign(document.createElement("span"), { className: "st" }));
+    rm.setAttribute("aria-label", video ? "Videonu sil" : "Şəkli sil");
+    li.append(rm, Object.assign(document.createElement("span"), { className: "st" }));
     photoList.appendChild(li);
-    const it = { file, li, url: img.src };
-    rm.addEventListener("click", () => {
-      URL.revokeObjectURL(it.url);
-      li.remove();
-      items = items.filter(x => x !== it);
-      updateSend();
-    });
+
+    const it = { file, li, url, video };
+    rm.addEventListener("click", () => { removeItem(it); updateSend(); });
     setState(it, "pending");
     items.push(it);
   });
-  setNote("");
+  if (tooBig) setNote(`${tooBig} video çox böyükdür (maks. ${VIDEO_MAX_MB} MB). Daha qısa video seçin və ya "Şəkil · Video çək" ilə çəkin.`, "bad");
+  else if (!uploading) setNote("");
   updateSend();
 }
-function clearForm() {
-  items.forEach(it => URL.revokeObjectURL(it.url));
-  items = [];
-  photoList.innerHTML = "";
-  photoName.value = "";
-  photoWish.value = "";
-  updateSend();
+function clearDone() {
+  items.filter(i => i.state === "done").forEach(removeItem);
+}
+
+/* --- Növbəni göndərmək. Bir qonağın faylları 10-luq albomlar şəklində gedir --- */
+const ALBUM_MAX = 10, ALBUM_MAX_BYTES = 18 * MB;
+function batchesOf(jobs) {
+  const out = [];
+  const subs = new Map();
+  jobs.forEach(j => { if (!subs.has(j.sub)) subs.set(j.sub, []); subs.get(j.sub).push(j); });
+  subs.forEach(list => {
+    let cur = [], bytes = 0;
+    list.forEach(j => {
+      if (!j.blob) { out.push([j]); return; }   // yalnız arzu
+      if (cur.length && (cur.length >= ALBUM_MAX || bytes + j.size > ALBUM_MAX_BYTES)) { out.push(cur); cur = []; bytes = 0; }
+      cur.push(j); bytes += j.size;
+    });
+    if (cur.length) out.push(cur);
+  });
+  return out;
+}
+
+let flushP = null, flushAgain = false, retryT = 0, bgSent = 0;
+function scheduleFlush(ms) {
+  clearTimeout(retryT);
+  retryT = setTimeout(flush, ms);
+}
+function flush() {
+  if (!PHOTO_UPLOAD_URL) return Promise.resolve();
+  if (flushP) { flushAgain = true; return flushP; }
+  flushP = (async () => {
+    do { flushAgain = false; await flushOnce(); } while (flushAgain);
+  })().finally(() => { flushP = null; });
+  return flushP;
+}
+async function flushOnce() {
+  const jobs = await store.all();
+  if (!jobs.length) return;
+  for (const batch of batchesOf(jobs)) {
+    const its = batch.map(j => byJob.get(j.id)).filter(Boolean);
+    its.forEach(it => setState(it, "busy"));
+    try {
+      const files = [];
+      for (const j of batch) if (j.blob) files.push({ mime: j.mime, data: await toBase64(j.blob) });
+      const wish = (batch.find(j => j.wish) || {}).wish;
+      await post({ name: batch[0].name, wish: wish || undefined, device: DEVICE, files });
+      for (const j of batch) { await store.del(j.id); jobState.set(j.id, "done"); if (!byJob.has(j.id) && j.blob) bgSent++; }
+      its.forEach(it => setState(it, "done"));
+    } catch (e) {
+      console.warn("Göndərilmədi:", e);
+      if (e.retry) {
+        // internet yoxdur və ya limitə düşdük — saxlayırıq, sonra yenidən
+        batch.forEach(j => jobState.set(j.id, "wait"));
+        its.forEach(it => setState(it, "wait"));
+        items.forEach(i => { if (i.state === "busy") setState(i, "wait"); });
+        flushAgain = false;
+        scheduleFlush(e.retryAfter ? e.retryAfter * 1000 + 500 : 20000);
+        return;
+      }
+      // qayda pozulub (məs. qəbul bağlıdır) — təkrar cəhdin mənası yoxdur
+      lastError = e.message;
+      for (const j of batch) { await store.del(j.id); jobState.set(j.id, "err"); }
+      its.forEach(it => setState(it, "err"));
+    }
+  }
+  if (!uploading) afterBackground();
+}
+// Arxa planda göndərilənlər haqqında xəbər
+function afterBackground() {
+  const waitingUi = items.some(i => i.state === "wait" || i.state === "busy");
+  const doneUi = items.some(i => i.state === "done");
+  if (doneUi && !waitingUi) {
+    clearDone();
+    setNote("✓ Gözləyən fayllar da bəy və gəlinə çatdırıldı ♡", "ok");
+    updateSend();
+  } else if (bgSent && !waitingUi) {
+    setNote(`Əvvəl göndərilə bilməyən ${bgSent} fayl indi çatdırıldı ♡`, "ok");
+    bgSent = 0;
+  }
 }
 
 async function sendAll() {
@@ -1168,83 +1361,112 @@ async function sendAll() {
     setNote("Zəhmət olmasa, adınızı yazın.", "bad");
     return;
   }
-  const todo = left();
-  let wish = photoWish.value.trim();
+  const todo = pendingItems();
+  const wish = photoWish.value.trim();
   if (!todo.length && !wish) return;
 
   uploading = true;
+  lastError = "";
   photoCard.classList.add("sending");
   photoName.disabled = photoWish.disabled = true;
-  setNote(todo.length ? "Şəkillər göndərilir, səhifəni bağlamayın…" : "Göndərilir…");
+  setNote(!todo.length ? "Göndərilir…"
+    : todo.some(i => i.video) ? "Göndərilir, səhifəni bağlamayın… Videolar bir az uzun çəkə bilər."
+    : "Şəkillər göndərilir, səhifəni bağlamayın…");
   updateSend();
 
-  let sent = 0;
+  // 1) hamısını əvvəlcə telefonun yaddaşına yazırıq
+  const sub = uid(), ids = [];
+  let t = Date.now();
   for (const it of todo) {
     setState(it, "busy");
-    try {
-      const blob = await shrink(it.file);
-      if (blob.size > 20 * 1024 * 1024) throw new Error("Şəkil çox böyükdür");
-      // arzu ilk şəklin altında yazılır
-      await post({ name, wish: wish || undefined, mime: blob.type || "image/jpeg", data: await toBase64(blob) });
-      setState(it, "done");
-      wish = "";
-      sent++;
-    } catch (e) {
-      console.warn("Şəkil göndərilmədi:", e);
-      setState(it, "err");
-    }
+    const blob = it.video ? it.file : await shrink(it.file);
+    const job = {
+      id: uid(), sub, t: t++, name, wish: ids.length ? "" : wish,   // arzu ilk faylın altında
+      mime: it.video ? videoMime(it.file) : (blob.type || "image/jpeg"), blob, size: blob.size,
+    };
+    await store.put(job);
+    it.job = job.id;
+    byJob.set(job.id, it);
+    ids.push(job.id);
   }
-  // şəkil yoxdursa (və ya hamısı alınmayıbsa), arzu ayrıca mesaj kimi gedir
-  let wishFailed = false;
-  if (wish && !left().some(i => i.state === "err")) {
-    try { await post({ name, wish }); wish = ""; }
-    catch (e) { console.warn("Arzu göndərilmədi:", e); wishFailed = true; }
+  if (!todo.length) {
+    const job = { id: uid(), sub, t, name, wish, blob: null, size: 0 };
+    await store.put(job);
+    ids.push(job.id);
   }
+
+  // 2) göndəririk
+  await flush();
 
   uploading = false;
   photoCard.classList.remove("sending");
   photoName.disabled = photoWish.disabled = false;
 
-  const failed = left().length;
-  if (failed || wishFailed) {
-    setNote(failed
-      ? `${failed} şəkil göndərilmədi. İnternetinizi yoxlayıb yenidən "Göndər"ə basın.`
-      : `Arzunuz göndərilmədi. İnternetinizi yoxlayıb yenidən "Göndər"ə basın.`, "bad");
-    updateSend();
-    return;
+  const st = ids.map(id => jobState.get(id) || "wait");
+  const mine = todo;
+  const done = mine.filter(i => i.state === "done");
+  const waiting = st.includes("wait");
+  const failed = st.includes("err");
+
+  if (!waiting && !failed) {
+    setNote(done.length
+      ? `Təşəkkür edirik, ${name}! ${countLabel(done)} bəy və gəlinə göndərildi ♡`
+      : `Təşəkkür edirik, ${name}! Arzunuz bəy və gəlinə çatdırıldı ♡`, "ok");
+    burst(photoCard);
+    items.forEach(it => URL.revokeObjectURL(it.url));
+    items = []; photoList.innerHTML = "";
+    photoName.value = ""; photoWish.value = "";
+  } else if (waiting) {
+    const n = mine.filter(i => i.state === "wait").length;
+    setNote(`İnternet zəifdir. ${n ? n + " fayl" : "Arzunuz"} telefonda saxlandı və internet gələndə özü göndəriləcək — səhifəni bağlasanız belə ♡`, "ok");
+    clearDone();
+    photoName.value = ""; photoWish.value = "";
+  } else {
+    setNote(lastError || "Göndərilmədi", "bad");
+    clearDone();
   }
-  setNote(sent
-    ? `Təşəkkür edirik, ${name}! ${sent} şəkil bəy və gəlinə göndərildi ♡`
-    : `Təşəkkür edirik, ${name}! Arzunuz bəy və gəlinə çatdırıldı ♡`, "ok");
-  burst(photoCard);
-  clearForm();
+  updateSend();
 }
 
 photoSend.addEventListener("click", sendAll);
 photoWish.addEventListener("input", updateSend);
 photoName.addEventListener("input", () => { if (photoName.value.trim()) photoName.classList.remove("invalid"); });
-["#camIn", "#galIn"].forEach(sel => $(sel).addEventListener("change", e => {
-  if (PHOTO_UPLOAD_URL) addPhotos(e.target.files);
-  e.target.value = "";   // eyni şəkli yenidən seçmək mümkün olsun
+["#camIn", "#vidIn", "#galIn"].forEach(sel => $(sel).addEventListener("change", e => {
+  if (PHOTO_UPLOAD_URL) addFiles(e.target.files);
+  e.target.value = "";   // eyni faylı yenidən seçmək mümkün olsun
 }));
+// əvvəlki dəfədən qalan fayllar varsa — göndəririk; internet qayıdanda da
+window.addEventListener("online", () => flush());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flush(); });
+setTimeout(flush, 1500);
 
 
-/* ---------- Canlı kamera: hər çəkilişdən sonra bağlanır, şəkil siyahıya düşür ---------- */
-const cam = $("#cam"), camVideo = $("#camVideo"), camMsg = $("#camMsg");
-let camStream = null, camFacing = "environment", camToastT = 0;
+/* ---------- Canlı kamera: şəkil və ya video; hər çəkilişdən sonra bağlanır ---------- */
+const cam = $("#cam"), camVideo = $("#camVideo"), camMsg = $("#camMsg"), camTimer = $("#camTimer");
+let camStream = null, camFacing = "environment", camMode = "photo", camToastT = 0;
+const canRecord = typeof MediaRecorder !== "undefined";
+if (!canRecord) $("#camModes").hidden = true;   // köhnə brauzer — yalnız şəkil
+
 function camToast(text) {
   if (cam.hidden) return;
   camMsg.textContent = text;
   camMsg.classList.add("show");
   clearTimeout(camToastT);
-  camToastT = setTimeout(() => camMsg.classList.remove("show"), 1800);
+  camToastT = setTimeout(() => camMsg.classList.remove("show"), 2200);
 }
 async function startStream() {
   stopStream();
-  camStream = await navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: { facingMode: { ideal: camFacing }, width: { ideal: 2560 }, height: { ideal: 1440 } },
-  });
+  const video = camMode === "video"
+    ? { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 720 } }    // video üçün 720p — fayl kiçik qalsın
+    : { facingMode: { ideal: camFacing }, width: { ideal: 2560 }, height: { ideal: 1440 } };
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ audio: camMode === "video", video });
+  } catch (e) {
+    if (camMode !== "video") throw e;
+    // mikrofona icazə verilməyibsə — səssiz video
+    camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
+    camToast("Mikrofon icazəsi yoxdur — video səssiz yazılacaq");
+  }
   camVideo.srcObject = camStream;
   await camVideo.play().catch(() => {});
   cam.classList.toggle("front", camFacing === "user");
@@ -1253,6 +1475,12 @@ function stopStream() {
   if (camStream) camStream.getTracks().forEach(t => t.stop());
   camStream = null;
   camVideo.srcObject = null;
+}
+function setCamMode(mode) {
+  camMode = mode;
+  cam.classList.toggle("video", mode === "video");
+  $("#camModes").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  $("#camShot").setAttribute("aria-label", mode === "video" ? "Video yazmağa başla" : "Şəkil çək");
 }
 async function openCam() {
   if (!PHOTO_UPLOAD_URL || uploading) return;
@@ -1265,14 +1493,21 @@ async function openCam() {
   } catch (e) {
     console.warn("Kamera açılmadı:", e);
     closeCam();
-    $("#camIn").click();
+    $(camMode === "video" ? "#vidIn" : "#camIn").click();
   }
 }
 function closeCam() {
+  if (rec) { recDiscard = true; stopRec(); }   // yazılan video atılır
   stopStream();
   cam.hidden = true;
+  cam.classList.remove("rec");
   document.body.classList.remove("no-scroll");
 }
+function afterShot() {
+  setTimeout(() => $("#photoList").scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+}
+
+// --- şəkil ---
 function snap() {
   const w = camVideo.videoWidth, h = camVideo.videoHeight;
   if (!w || !h) return;
@@ -1288,24 +1523,94 @@ function snap() {
   c.toBlob(blob => {
     setTimeout(() => {
       closeCam();
-      if (blob) addPhotos([new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" })]);
-      $("#photoList").scrollIntoView({ behavior: "smooth", block: "center" });
+      if (blob) addFiles([new File([blob], `kamera-${Date.now()}.jpg`, { type: "image/jpeg" })]);
+      afterShot();
     }, 250);   // flaş effekti görünsün
   }, "image/jpeg", 0.9);
 }
+
+// --- video ---
+// Telegram-da birbaşa oynasın deyə mümkünsə MP4 yazırıq, olmasa WebM
+const REC_TYPES = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+let rec = null, recChunks = [], recBytes = 0, recStart = 0, recTick = 0, recDiscard = false;
+
+function startRec() {
+  if (!camStream || rec) return;
+  const mimeType = REC_TYPES.find(t => MediaRecorder.isTypeSupported(t));
+  try {
+    rec = new MediaRecorder(camStream, Object.assign(
+      { videoBitsPerSecond: 2500000, audioBitsPerSecond: 96000 }, mimeType ? { mimeType } : {}));
+  } catch (e) {
+    console.warn("MediaRecorder:", e);
+    camToast("Video yazmaq alınmadı");
+    rec = null;
+    return;
+  }
+  recChunks = []; recBytes = 0; recDiscard = false;
+  rec.ondataavailable = e => {
+    if (!e.data || !e.data.size) return;
+    recChunks.push(e.data);
+    recBytes += e.data.size;
+    if (recBytes > (VIDEO_MAX_MB - 2) * MB) stopRec();   // telefon bitrate-i saymasa da, limiti keçməsin
+  };
+  rec.onstop = finishRec;
+  rec.start(1000);
+  recStart = performance.now();
+  cam.classList.add("rec");
+  $("#camShot").setAttribute("aria-label", "Videonu dayandır");
+  if (navigator.vibrate) navigator.vibrate(30);
+  tickRec();
+  recTick = setInterval(tickRec, 250);
+}
+function tickRec() {
+  const s = (performance.now() - recStart) / 1000;
+  camTimer.textContent = `${fmtDur(s)} / ${fmtDur(VIDEO_MAX_SEC)}`;
+  if (s >= VIDEO_MAX_SEC) stopRec();
+}
+function stopRec() {
+  clearInterval(recTick);
+  if (rec && rec.state !== "inactive") rec.stop();
+}
+function finishRec() {
+  const r = rec;
+  rec = null;
+  cam.classList.remove("rec");
+  setCamMode(camMode);
+  if (recDiscard || !r) { recDiscard = false; recChunks = []; return; }
+  const type = (r.mimeType || "video/webm").split(";")[0];
+  const blob = new Blob(recChunks, { type });
+  const secs = (performance.now() - recStart) / 1000;
+  recChunks = [];
+  if (navigator.vibrate) navigator.vibrate(30);
+  closeCam();
+  if (blob.size) addFiles([new File([blob], `video-${Date.now()}.${type.includes("mp4") ? "mp4" : "webm"}`, { type })], { duration: secs });
+  afterShot();
+}
+
 $("#camBtn").addEventListener("click", openCam);
 $("#camClose").addEventListener("click", closeCam);
-$("#camShot").addEventListener("click", snap);
+$("#camShot").addEventListener("click", () => {
+  if (camMode === "photo") snap();
+  else if (rec) stopRec();
+  else startRec();
+});
+$("#camModes").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-mode]");
+  if (!b || rec || b.dataset.mode === camMode) return;
+  setCamMode(b.dataset.mode);
+  try { await startStream(); } catch (err) { camToast("Kamera açılmadı"); }
+});
 $("#camFlip").addEventListener("click", async () => {
+  if (rec) return;
   camFacing = camFacing === "environment" ? "user" : "environment";
   try { await startStream(); } catch (e) { camToast("Bu kamera açılmadı"); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !cam.hidden) closeCam(); });
-// tətbiqdən çıxanda kamera bağlansın (batareya və məxfilik üçün)
+// tətbiqdən çıxanda kamera bağlansın (batareya və məxfilik üçün); yazılan video saxlanır
 document.addEventListener("visibilitychange", () => {
   if (cam.hidden) return;
-  if (document.hidden) stopStream();
-  else startStream().catch(closeCam);
+  if (document.hidden) { if (rec) stopRec(); else stopStream(); }
+  else if (!rec) startStream().catch(closeCam);
 });
 
 
